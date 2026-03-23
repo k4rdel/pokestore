@@ -2,4 +2,8 @@ flask
 flask-sqlalchemy
 flask-migrate
 flask-login
+flask_wtf
 python-dotenv
+werkzeug
+wtforms
+email_validator

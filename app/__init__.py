@@ -7,10 +7,9 @@ import os
 db = SQLAlchemy()
 migrate = Migrate()
 
-
 def create_app():
     app = Flask(__name__)
-
+    
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "1234567890")
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.db"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
