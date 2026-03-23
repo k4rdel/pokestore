@@ -14,3 +14,7 @@ def sets():
 @main_bp.route('/cards')
 def cards():
     return render_template('cards.html')
+
+@main_bp.route('/collection')
+def collection():
+    return render_template('collection.html')
