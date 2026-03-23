@@ -1,16 +1,64 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, redirect, url_for, flash, session
+from app.forms import LoginForm, RegisterForm
+from app.models import User
+from app import db
+from werkzeug.security import check_password_hash, generate_password_hash
 
-main_bp = Blueprint('main', __name__)
+main_bp = Blueprint("main", __name__)
 
-@main_bp.route('/')
+
+@main_bp.route("/")
 def index():
     return "Home page"
 
 
-@main_bp.route('/sets')
-def sets():
-    return render_template('sets.html')
+@main_bp.route("/register", methods=["GET", "POST"])
+def register():
+    form = RegisterForm()
 
-@main_bp.route('/cards')
+    if form.validate_on_submit():
+        email = form.email.data
+        username = form.username.data
+        password = form.password.data
+
+        assert password is not None
+        hashed_password = generate_password_hash(password)
+
+        user = User(email=email, username=username, password=hashed_password)
+        db.session.add(user)
+        db.session.commit()
+
+        return redirect(url_for("main.index"))
+
+    return render_template("register.html", form=form)
+
+
+@main_bp.route("/login", methods=["GET", "POST"])
+def login():
+    form = LoginForm()
+
+    if form.validate_on_submit():
+        username = form.username.data
+        password = form.password.data
+        assert password is not None
+        user = User.query.filter_by(username=username).first()
+
+        if user and check_password_hash(user.password, password):
+            session["user_id"] = user.id
+            print("working :)")
+            return redirect(url_for("main.index"))
+        else:
+            flash("Invalid username or password")
+
+    return render_template("login.html", form=form)
+
+
+@main_bp.route("/sets")
+def sets():
+    return render_template("sets.html")
+
+
+@main_bp.route("/cards")
 def cards():
-    return render_template('cards.html')
+    return render_template("cards.html")
+
