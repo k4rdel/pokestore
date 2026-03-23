@@ -26,11 +26,11 @@ Bezpieczeństwo:
 - .env
 
 Pliki:
-__init__.py - tu tworzymy aplikacje
-models.py - modele do bazy danych
-routes.py - sciezki i logika url
-app.py - plik do odpalania apki
-requirements.txt - biblioteki
-.gitignore - co git ma ignorowac
-/templates/ - templaty stron
-/static/ - pliki statyczne (css, obrazy, js itp.)
+- __init__.py - tu tworzymy aplikacje
+- models.py - modele do bazy danych
+- routes.py - sciezki i logika url
+- app.py - plik do odpalania apki
+- requirements.txt - biblioteki
+- .gitignore - co git ma ignorowac
+- /templates/ - templaty stron
+- /static/ - pliki statyczne (css, obrazy, js itp.)
