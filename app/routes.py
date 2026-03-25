@@ -3,9 +3,24 @@ from app.forms import LoginForm, RegisterForm
 from app.models import User
 from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
+import requests
 
 main_bp = Blueprint("main", __name__)
 
+def get_sets():
+    response = requests.get("https://api.tcgdex.net/v2/en/sets")
+    sets_data = response.json()
+
+    sets = [
+        {
+            "id": s.get("id"),
+            "name": s.get("name"),
+            "image": s.get("logo") + ".png" if s.get("logo") else None,
+            "card_count": s.get("cardCount", {}).get("official", 0)
+        }
+        for s in sets_data
+    ]
+    return sets
 
 @main_bp.route("/")
 def index():
@@ -55,12 +70,13 @@ def login():
 
 @main_bp.route("/sets")
 def sets():
-    return render_template("sets.html")
+    return render_template("sets.html", sets=get_sets())
 
 
 @main_bp.route("/cards")
-def cards():
-    return render_template("cards.html")
+@main_bp.route("/cards/<set_id>")
+def cards(set_id="all"):
+    return render_template("cards.html", set_id=set_id)
 
 @main_bp.route("/collection")
 def collection():
