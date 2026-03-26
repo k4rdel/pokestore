@@ -3,6 +3,7 @@
 {% block title %}Sets{% endblock %}
 
 {% block content %}
+    <div style="display: flex; float: left;">
     {% for set in sets %}
         {% if not set.id.startswith('A') and not set.id.startswith('B') and not set.id.startswith('jumbo') and set.image != None and not set.id.startswith('pop') and not 'Promos' in set.name %}
             <div>
@@ -13,4 +14,9 @@
             </div>
         {% endif %}
     {% endfor %}
+        <div>
+            <p>other sets</p>
+            <a href="/other"><img src="{{ url_for('static', filename='other_temp.png') }}" alt="other" height="60"></a>
+        </div>
+    </div>
 {% endblock %}
