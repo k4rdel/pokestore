@@ -4,4 +4,3 @@ __pycache__/
 .env
 instance/
 database.db
-migrations/

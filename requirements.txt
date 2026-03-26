@@ -7,3 +7,4 @@ python-dotenv
 werkzeug
 wtforms
 email_validator
+requests
