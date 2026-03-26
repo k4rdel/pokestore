@@ -72,6 +72,9 @@ def login():
 def sets():
     return render_template("sets.html", sets=get_sets())
 
+@main_bp.route("/other")
+def other():
+    return render_template("other.html", sets=get_sets())
 
 @main_bp.route("/cards")
 @main_bp.route("/cards/<set_id>")
