@@ -1,33 +1,53 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-  </head>
-  <body>
-    <form method="POST">
-      {{ form.hidden_tag() }}
+{% extends 'base_sing.html' %}
 
-      {{ form.email.label }} 
-      {{ form.email() }} 
-      {% for error in form.email.errors %}
-        <p style="color:red">{{ error }}</p>
-      {% endfor %}
+{% block title %}Sign In{% endblock %}
 
-      {{ form.username.label }} 
-      {{ form.username() }} 
-      {% for error in form.username.errors %}
-        <p style="color:red">{{ error }}</p>
-      {% endfor %}
+{% block content %}
+  <div class="container d-flex justify-content-center align-items-center vh-100">
+    <form method="POST" class="w-100 d-flex flex-column align-items-center">
+      <h1 class="h1 mb-4" style="font-size: 400%;">Sign Up</h1>
 
-      {{ form.password.label }}
-      {{form.password() }} 
-      {% for error in form.password.errors %}
-        <p style="color:red">{{ error }}</p>
-      {% endfor %}
-      
-      {{ form.submit() }}
+      <div class="col-10 col-md-4" data-bs-theme="dark">
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          {{ form.username.label(class="form-label") }}
+          {{ form.username(class="form-control", autocomplete="username") }}
+          {% for error in form.username.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.email.label(class="form-label") }} 
+          {{ form.email(class="form-control", autocomplete="email") }} 
+          {% for error in form.email.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.password.label(class="form-label") }}
+          {{ form.password(class="form-control", autocomplete="new-password") }}
+          {% for error in form.password.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.confirmPassword.label(class="form-label") }}
+          {{ form.confirmPassword(class="form-control", autocomplete="new-password") }}
+          {% for error in form.confirmPassword.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+        
+        <div class="d-grid mt-3">
+          {{ form.submit(class="btn btn-warning") }}
+        </div>
+
+        <p class="p text-center mt-2">Already have an account? <a href="{{ url_for('main.login') }}" class="text-warning">Sign in</a></p>
+      </div>
     </form>
-  </body>
-</html>
+  </div>
+{% endblock %}
