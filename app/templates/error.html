@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ error.code }} {{ error.name }}{% endblock %}
+
+{% block content %}
+    <div class="container-fluid vh-100 d-flex flex-column justify-content-center align-items-center text-center">
+        <h1 class="display-1 fw-bold text-warning">{{ error.code }}</h1>
+        <h2 class="mb-3">{{ error.name }}</h2>
+        <p class="lead">
+            {% if error.code == 404 %}
+                This Pokemon escaped into the tall grass! Page no longer exists.
+            {% elif error.code == 500 %}
+                Our Pokedex has overheated... We're working on fixing the server.
+            {% else %}
+                An unexpected problem occurred in the PokeStore.
+            {% endif %}
+        </p>
+
+        <a href="{{ url_for('main.index') }}" class="btn btn-warning btn-lg mt-4">Return to the main page</a>
+    </div>
+{% endblock %}
