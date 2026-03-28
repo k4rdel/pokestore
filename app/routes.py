@@ -20,12 +20,13 @@ def get_sets():
         }
         for s in sets_data
     ]
+    sets.reverse()
+    
     return sets
 
 @main_bp.route("/")
 def index():
     return "Home page"
-
 
 @main_bp.route("/register", methods=["GET", "POST"])
 def register():
@@ -47,7 +48,6 @@ def register():
 
     return render_template("register.html", form=form)
 
-
 @main_bp.route("/login", methods=["GET", "POST"])
 def login():
     form = LoginForm()
@@ -66,7 +66,6 @@ def login():
             flash("Invalid username or password")
 
     return render_template("login.html", form=form)
-
 
 @main_bp.route("/sets")
 def sets():
