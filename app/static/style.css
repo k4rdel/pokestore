@@ -16,6 +16,70 @@
     font-style: normal;
 }
 
+/* base.html */
+
 .form-label {
     margin-bottom: 0.2rem !important;
+}
+
+/* sets.html */
+
+.set-card {
+    background-color: #131618;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 20px;
+    height: 100%;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+}
+
+.set-card:hover {
+    transform: translateY(-10px);
+    border-color: #ffcb05;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.set-image-container {
+    width: 100%;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    background-color: #131618;
+}
+
+.set-logo {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background-color: #131618;
+}
+
+.set-title {
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-align: center;
+    margin: 0;
+    background-color: #131618;
+}
+
+.view-btn {
+    font-size: 0.8rem;
+    color: #ffcb05;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 10px;
+    display: inline-block;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.set-card:hover .view-btn {
+    opacity: 1;
 }
