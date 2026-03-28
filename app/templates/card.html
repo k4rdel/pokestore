@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Cards{% endblock %}
+{% block nav_cards %}active{% endblock %}
+
+{% block content %}
+    <div class="container p-5 d-flex flex-row gap-5">
+        <img src="{{ card.image }}" alt="{{ card.name }}" class="img-fluid">
+        <div class="info">
+            <h1 class="h1">{{ card.name }}</h1>
+            <h2 class="h2">{{ card.rarity }}</h2>
+            <p>{{ card.localId }}</p>
+        </div>
+    </div>
+{% endblock %}

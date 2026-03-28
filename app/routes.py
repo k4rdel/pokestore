@@ -78,7 +78,37 @@ def other():
 @main_bp.route("/cards")
 @main_bp.route("/cards/<set_id>")
 def cards(set_id="all"):
-    return render_template("cards.html", set_id=set_id)
+    response = requests.get(f"https://api.tcgdex.net/v2/en/sets/{set_id}")
+    cards_data = response.json()
+
+    card_count = cards_data.get("cardCount", {}).get("official", 0)
+
+    allcards = cards_data.get("cards", [])
+
+    cards = []
+    for card in allcards:
+        cards.append({
+            "id": card.get("id"),
+            "name": card.get("name"),
+            "image": card.get("image") + "/low.jpg",
+            "localId": card.get("localId"),
+        })
+
+    return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count)
+
+@main_bp.route("/card/<card_id>")
+def card(card_id="all"):
+    response = requests.get(f"https://api.tcgdex.net/v2/en/cards/{card_id}")
+    card_data = response.json()
+    
+    card_info = {
+        "name": card_data.get("name"),
+        "image": card_data.get("image") + "/high.jpg",
+        "rarity": card_data.get("rarity"),
+        "localId": card_data.get("localId")
+    }
+    
+    return render_template("card.html", card=card_info)
 
 @main_bp.route("/collection")
 def collection():
