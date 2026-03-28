@@ -83,3 +83,9 @@ def cards(set_id="all"):
 @main_bp.route("/collection")
 def collection():
     return render_template("collection.html")
+
+@main_bp.app_errorhandler(404)
+@main_bp.app_errorhandler(500)
+@main_bp.app_errorhandler(403)
+def error(e):
+    return render_template("error.html", error=e), e.code
