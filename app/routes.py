@@ -8,6 +8,32 @@ import requests
 
 main_bp = Blueprint("main", __name__)
 
+TRANSLATIONS = {
+    "pl": {
+        #keys
+        "stage": "Etap",
+        "rarity": "Rzadkość",
+        "illustrator": "Ilustrator",
+        # stages
+        "Basic": "Podstawowy",
+        "Stage 1": "Etap 1",
+        "Stage 2": "Etap 2",
+        "VMAX": "VMAX",
+        # rarities
+        "Common": "Pospolity",
+        "Uncommon": "Niepospolity",
+        "Rare": "Rzadki",
+        "Rare Holo": "Rzadki Holo",
+        "Ultra Rare": "Ultra Rzadki",
+        "Secret Rare": "Sekretny Rzadki",
+    }
+}
+
+def translate_value(value, lang):
+    if not value:
+        return value
+    return TRANSLATIONS.get(lang, {}).get(value, value)
+
 def get_sets():
     response = requests.get("https://api.tcgdex.net/v2/en/sets")
     sets_data = response.json()
@@ -107,6 +133,7 @@ def cards(set_id="all"):
 def card(card_id="all"):
     response = requests.get(f"https://api.tcgdex.net/v2/en/cards/{card_id}")
     card_data = response.json()
+    lang = session.get("lang", "en")
     
     card_info = {
         "name": card_data.get("name"),
@@ -119,10 +146,10 @@ def card(card_id="all"):
     }
     
     about_card = {
-        "stage": card_data.get("stage"),
-        "rarity": card_data.get("rarity"),
+        translate_value("stage", lang): translate_value(card_data.get("stage"), lang),
+        translate_value("rarity", lang): translate_value(card_data.get("rarity"), lang),
         "hp": card_data.get("hp"),
-        "illustrator": card_data.get("illustrator")
+        translate_value("illustrator", lang): card_data.get("illustrator")
     }
     
     attacks = card_data.get("attacks")
