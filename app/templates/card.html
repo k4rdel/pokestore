@@ -1,15 +1,86 @@
 {% extends 'base.html' %}
 
-{% block title %}Cards{% endblock %}
+{% block title %}{{ card.name }}{% endblock %}
 {% block nav_cards %}active{% endblock %}
 
 {% block content %}
     <div class="container p-5 d-flex flex-row gap-5">
-        <img src="{{ card.image }}" alt="{{ card.name }}" class="img-fluid">
-        <div class="info">
+        <div class="holo-container flex-shrink-0">
+            <img src="{{ card.image }}" alt="{{ card.name }}" class="card-image img-fluid">
+            <div class="holo-overlay"></div>
+        </div>
+        <div class="info flex-grow-1">
             <h1 class="h1">{{ card.name }}</h1>
-            <h2 class="h2">{{ card.rarity }}</h2>
-            <p>{{ card.localId }}</p>
+            <a href="/cards/{{ card.setId }}" class="text-decoration-none"><img src="{{ card.setLogo }}" alt="{{ card.setName }}">{{ card.setName }}</a>
+            <p>#{{ card.localId }}/{{ card.card_count }}</p>
+            <div class="aboutCard">
+                <div class="attacks-section">
+                    {% if abilities %}
+                        {% for ability in abilities %}
+                            <div class="attack-item mb-4 p-3 rounded bg-dark shadow-sm border-start border-4 border-warning">
+                                <div class="d-flex justify-content-between align-items-center mb-2 bg-dark">
+                                    <div class="d-flex align-items-center gap-2 bg-dark">
+                                        <span class="badge bg-danger rounded-pill shadow-sm">{{ ability.type }}</span>
+                                        <span class="text-white fs-5 ms-2 bg-dark fw-bolder">{{ ability.name }}</span>
+                                    </div>
+                                </div>
+
+                                {% if ability.effect %}
+                                    <p class="text-secondary small mb-0 italic bg-dark">{{ ability.effect }}</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    {% if attacks %}
+                        {% for attack in attacks %}
+                            <div class="attack-item mb-4 p-3 rounded bg-dark shadow-sm border-start border-4 border-warning">
+                                <div class="d-flex justify-content-between align-items-center mb-2 bg-dark">
+                                    <div class="d-flex align-items-center gap-2 bg-dark">
+                                        {% for energy in attack.cost %}
+                                            <span class="badge rounded-pill shadow-sm energy-{{ energy|lower }}">{{ energy }}</span>
+                                        {% endfor %}
+                                        
+                                        <span class="text-white fs-5 ms-2 bg-dark fw-bolder">{{ attack.name }}</span>
+                                    </div>
+                                    
+                                    {% if attack.damage %}
+                                        <span class="text-warning fw-bold fs-4 bg-dark">{{ attack.damage }}</span>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if attack.effect %}
+                                    <p class="text-secondary small mb-0 italic bg-dark">{{ attack.effect }}</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                <div class="row mt-3">
+                    {% for key, value in about_card.items() %}
+                        <div class="col-3 d-flex flex-column gap-1">
+                            <p class="key">{{ key }}</p>
+                            <p class="value">{{ value }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="pricing">
+                    <div class="row mt-3">
+                        <div class="col-4 d-flex flex-column justify-content-center align-items-center gap-1">
+                            <p class="price-text m-0">Trend price:</p>
+                            <h1 class="h1 text-success">€{{ pricing.trend }}</h1>
+                        </div>
+                        <div class="col-4 d-flex flex-column justify-content-center align-items-center gap-1">
+                            <p class="price-text m-0">Averange price:</p>
+                            <h1 class="h1 text-warning">€{{ pricing.avg }}</h1>
+                        </div>
+                        <div class="col-4 d-flex flex-column justify-content-center align-items-center gap-1">
+                            <p class="price-text m-0">Lowest price:</p>
+                            <h1 class="h1 text-danger">€{{ pricing.low }}</h1>
+                        </div>
+                    </div>
+                    <p class="updated">Last updated: {{ pricing.updated[:10] }}</p>
+                </div>
+            </div>
         </div>
     </div>
 {% endblock %}
