@@ -1,6 +1,12 @@
 venv/
-*.pyc
-__pycache__/
+ENV/
 .env
+**/__pycache__/
+*.py[cod]
+*$py.class
 instance/
-database.db
+*.db
+*.sqlite3
+app/translations/*/LC_MESSAGES/*.mo
+.DS_Store
+Thumbs.db
