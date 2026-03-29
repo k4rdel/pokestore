@@ -18,6 +18,12 @@
 
 /* base.html */
 
+body{
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
 .form-label {
     margin-bottom: 0.2rem !important;
 }
@@ -141,3 +147,132 @@
 .cards-card:hover .cards-image-container img {
     transform: scale(1.05);
 }
+
+/* card.html */
+.info{
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.info h1{
+    font-size: 3.5rem;
+}
+
+.info img{
+    width: 50px;
+    background-color: rgb(223, 223, 223);
+    padding: 5px;
+    border-radius: 5px;
+    margin-right: 10px;
+}
+
+.info a{
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: #17a2ff;
+}
+
+.info p{
+    font-weight: 600;
+    color: #7d7d7d;
+}
+
+.info .key{
+    text-transform: capitalize;
+    font-weight: 300;
+    color: rgb(178, 178, 178);
+    margin: 0;
+}
+
+.info .value{
+    color: #ffffff;
+    font-weight: 300;
+    display: block;
+    padding: 7px;
+    background-color: #23292d;
+    border: 1px solid rgb(80, 80, 80);
+    border-radius: 5px;
+    text-align: center;
+}
+
+.aboutCard .nav-link, .aboutCard .nav-link:hover{
+    color: rgb(255, 193, 7);
+}
+
+.updated{
+    text-align: right;
+    font-size: 0.8rem;
+}
+
+/* holo animation */
+
+.holo-container {
+    position: relative;
+    display: inline-block;
+    width: auto;
+    max-width: 430px;
+    max-height: 590px;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease-out;
+    cursor: pointer;
+}
+
+.holo-container:hover {
+    transform: translateY(-10px) rotateX(5deg) rotateY(3deg);
+}
+
+.card-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 18px;
+    backface-visibility: hidden;
+}
+
+.holo-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    background: linear-gradient(
+        125deg, 
+        rgba(255, 255, 255, 0) 0%, 
+        rgba(255, 255, 255, 0.1) 30%, 
+        rgba(255, 255, 255, 0.8) 50%, 
+        rgba(255, 255, 255, 0.1) 70%, 
+        rgba(255, 255, 255, 0) 100%
+    );
+    
+    background-size: 200% 200%;
+    background-position: -100% -100%;
+    
+    opacity: 0;
+    transition: all 0.3s ease-out;
+    border-radius: 18px;
+    pointer-events: none;
+}
+
+.holo-container:hover .holo-overlay {
+    opacity: 1;
+    background-position: 100% 100%;
+}
+
+/* energy colors */
+
+.energy-bug       { background-color: #ccffae; }
+.energy-grass     { background-color: #2d7a00; }
+.energy-fire      { background-color: #ee3030; }
+.energy-water     { background-color: #63baf0; }
+.energy-lightning { background-color: #F7D02C; }
+.energy-psychic   { background-color: #f955e0; }
+.energy-fighting  { background-color: #dea439; }
+.energy-darkness  { background-color: #17355c; }
+.energy-metal     { background-color: #B7B7CE; }
+.energy-colorless { background-color: #A8A77A; }
+.energy-dragon    { background-color: #6F35FC; }
+.energy-fairy     { background-color: #D685AD; }

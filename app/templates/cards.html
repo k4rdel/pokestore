@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Cards{% endblock %}
+{% block title %}{{ set_name }}{% endblock %}
 {% block nav_cards %}active{% endblock %}
 
 {% block content %}
@@ -9,7 +9,7 @@
         <div class="row g-4 mt-1">
             {% for card in cards %}
                 <div class="col-6 col-md-4 col-lg-3">
-                    <a href="{{ url_for('main.card', card_id=card.id) }}" class="text-decoration-none">
+                    <a href="{{ url_for('main.card', card_id=card.id, card_count=card_count) }}" class="text-decoration-none">
                         <div class="cards-card">
                             <div class="cards-image-container">
                                 <img src="{{ card.image }}" alt="{{ card.name }}" class="cards-image">

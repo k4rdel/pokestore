@@ -16,7 +16,7 @@ def get_sets():
             "id": s.get("id"),
             "name": s.get("name"),
             "image": s.get("logo") + ".png" if s.get("logo") else None,
-            "card_count": s.get("cardCount", {}).get("official", 0)
+            "card_count": s.get("cardCount", {}).get("total", 0)
         }
         for s in sets_data
     ]
@@ -81,7 +81,7 @@ def cards(set_id="all"):
     response = requests.get(f"https://api.tcgdex.net/v2/en/sets/{set_id}")
     cards_data = response.json()
 
-    card_count = cards_data.get("cardCount", {}).get("official", 0)
+    card_count = cards_data.get("cardCount", {}).get("total", 0)
 
     allcards = cards_data.get("cards", [])
 
@@ -104,11 +104,32 @@ def card(card_id="all"):
     card_info = {
         "name": card_data.get("name"),
         "image": card_data.get("image") + "/high.jpg",
-        "rarity": card_data.get("rarity"),
-        "localId": card_data.get("localId")
+        "localId": card_data.get("localId"),
+        "card_count": card_data.get("set", {}).get("cardCount", {}).get("total", 0),
+        "setName": card_data.get("set", {}).get("name", 0),
+        "setId": card_data.get("set", {}).get("id", 0),
+        "setLogo": card_data.get("set", {}).get("logo", 0) + ".png"
     }
     
-    return render_template("card.html", card=card_info)
+    about_card = {
+        "stage": card_data.get("stage"),
+        "rarity": card_data.get("rarity"),
+        "hp": card_data.get("hp"),
+        "illustrator": card_data.get("illustrator")
+    }
+    
+    attacks = card_data.get("attacks")
+    
+    abilities = card_data.get("abilities")
+    
+    pricing = {
+        "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
+        "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
+        "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
+        "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
+    }
+    
+    return render_template("card.html", card=card_info, about_card=about_card, attacks=attacks, abilities=abilities, pricing=pricing)
 
 @main_bp.route("/collection")
 def collection():
