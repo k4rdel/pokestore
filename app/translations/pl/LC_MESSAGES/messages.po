@@ -41,7 +41,7 @@ msgstr "Szukaj"
 
 #: app/templates/base.html:48
 msgid "Home"
-msgstr "Strona Głowna"
+msgstr "Strona Główna"
 
 #: app/templates/base.html:51
 msgid "Account"
@@ -73,7 +73,7 @@ msgstr "karty"
 
 #: app/templates/collection.html:4
 msgid "active"
-msgstr "aktyne"
+msgstr "aktywne"
 
 #: app/templates/error.html:11
 msgid "This Pokemon escaped into the tall grass! Page no longer exists."
@@ -97,7 +97,7 @@ msgstr "Nie masz konta?"
 
 #: app/templates/login.html:39
 msgid "Sign up"
-msgstr "Zarejestrój się"
+msgstr "Zarejestruj się"
 
 #: app/templates/register.html:49
 msgid "Already have an account?"
