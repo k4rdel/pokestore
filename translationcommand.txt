@@ -1,3 +1,8 @@
+#Aktualizacja po zmianie
 pybabel extract -F babel.cfg -o messages.pot .
 pybabel update -i messages.pot -d app/translations
 pybabel compile -d app/translations
+
+#tworzenie plikow do tlumaczen
+pybabel extract -F babel.cfg -o messages.pot .
+pybabel init -i messages.pot -d app/translations -l pl
