@@ -46,7 +46,7 @@
           {{ form.submit(class="btn btn-warning") }}
         </div>
 
-        <p class="p text-center mt-2">Already have an account? <a href="{{ url_for('main.login') }}" class="text-warning">Sign in</a></p>
+        <p class="p text-center mt-2">{{ _('Already have an account?') }} <a href="{{ url_for('main.login') }}" class="text-warning">{{ _('Sign in') }}</a></p>
       </div>
     </form>
   </div>

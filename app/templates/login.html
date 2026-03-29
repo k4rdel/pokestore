@@ -36,7 +36,7 @@
           </div>
         {% endfor %}
         
-        <p class="p text-center mt-2">Don't have an account? <a href="{{ url_for('main.register') }}" class="text-warning">Sign up</a></p>
+        <p class="p text-center mt-2">{{ _('Don\'t have an account?') }} <a href="{{ url_for('main.register') }}" class="text-warning">{{ _('Sign up') }}</a></p>
       </div>
     </form>
   </div>

@@ -9,20 +9,28 @@
     <div class="container-fluid">
         <ul class="navbar-nav">
             <li class="nav-item">
-                <a class="nav-link fs-5 {% block nav_sets %}{% endblock %}" href="{{ url_for('main.sets') }}">Sets</a>
+                <a class="nav-link fs-5 {% block nav_sets %}{% endblock %}" href="{{ url_for('main.sets') }}">{{ _('Sets') }}</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link fs-5 {% block nav_cards %}{% endblock %}" href="{{ url_for('main.cards') }}">Cards</a>
+                <a class="nav-link fs-5 {% block nav_cards %}{% endblock %}" href="{{ url_for('main.cards') }}">{{ _('Cards') }}</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link fs-5 {% block nav_collection %}{% endblock %}" href="{{ url_for('main.collection') }}">Collection</a>
+                <a class="nav-link fs-5 {% block nav_collection %}{% endblock %}" href="{{ url_for('main.collection') }}">{{ _('Collection') }}</a>
             </li>
         </ul>
         <a class="navbar-brand logo" href="#" style="margin-right: -170px !important;"><img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" width="230"></a>
         <form class="d-flex" role="search">
-            <input class="form-control me-2" type="search" placeholder="Search cards" aria-label="Search">
-            <button class="btn btn-outline-warning" type="submit">Search</button>
+            <input class="form-control me-2" type="search" placeholder="{{ _('Search cards') }}" aria-label="Search">
+            <button class="btn btn-outline-warning" type="submit">{{ _('Search') }}</button>
         </form>
+        <ul class="navbar-nav ms-2">
+            <li class="nav-item">
+                <a class="nav-link {% if session.lang == 'en' %}text-warning{% endif %}" href="{{ url_for('main.set_language', lang='en') }}">EN</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if session.lang == 'pl' %}text-warning{% endif %}" href="{{ url_for('main.set_language', lang='pl') }}">PL</a>
+            </li>
+        </ul>
     </div>
 </nav>
 
@@ -37,11 +45,11 @@
             <img src="{{ url_for('static', filename='mini-logo.png') }}" alt="Logo" width="70">
         </a> 
         <ul class="nav col-md-4 justify-content-end"> 
-            <li class="nav-item"><a href="#" class="nav-link px-2 text-body-secondary">Home</a></li> 
-            <li class="nav-item"><a href="{{ url_for('main.sets') }}" class="nav-link px-2 text-body-secondary">Sets</a></li> 
-            <li class="nav-item"><a href="{{ url_for('main.cards') }}" class="nav-link px-2 text-body-secondary">Cards</a></li> 
-            <li class="nav-item"><a href="#" class="nav-link px-2 text-body-secondary">Account</a></li> 
-            <li class="nav-item"><a href="#" class="nav-link px-2 text-body-secondary">About</a></li> 
+            <li class="nav-item"><a href="#" class="nav-link px-2 text-body-secondary">{{ _('Home') }}</a></li> 
+            <li class="nav-item"><a href="{{ url_for('main.sets') }}" class="nav-link px-2 text-body-secondary">{{ _('Sets') }}</a></li> 
+            <li class="nav-item"><a href="{{ url_for('main.cards') }}" class="nav-link px-2 text-body-secondary">{{ _('Cards') }}</a></li> 
+            <li class="nav-item"><a href="#" class="nav-link px-2 text-body-secondary">{{ _('Account') }}</a></li> 
+            <li class="nav-item"><a href="#" class="nav-link px-2 text-body-secondary">{{ _('About') }}</a></li> 
         </ul> 
     </footer> 
 </div>
