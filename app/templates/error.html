@@ -8,14 +8,14 @@
         <h2 class="mb-3">{{ error.name }}</h2>
         <p class="lead">
             {% if error.code == 404 %}
-                This Pokemon escaped into the tall grass! Page no longer exists.
+                {{ _('This Pokemon escaped into the tall grass! Page no longer exists.') }}
             {% elif error.code == 500 %}
-                Our Pokedex has overheated... We're working on fixing the server.
+                {{ _('Our Pokedex has overheated... We\'re working on fixing the server.') }}
             {% else %}
-                An unexpected problem occurred in the PokeStore.
+                {{ _('An unexpected problem occurred in the PokeStore.') }}
             {% endif %}
         </p>
 
-        <a href="{{ url_for('main.index') }}" class="btn btn-warning btn-lg mt-4">Return to the main page</a>
+        <a href="{{ url_for('main.index') }}" class="btn btn-warning btn-lg mt-4">{{ _('Return to the main page') }}</a>
     </div>
 {% endblock %}

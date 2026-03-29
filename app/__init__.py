@@ -2,10 +2,16 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_wtf import CSRFProtect
+from flask_babel import Babel
+from flask import session
 import os
 
 db = SQLAlchemy()
 migrate = Migrate()
+babel = Babel()
+
+def get_locale():
+    return session.get("lang", "en")
 
 def create_app():
     app = Flask(__name__)
@@ -15,6 +21,8 @@ def create_app():
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     CSRFProtect(app)
+
+    babel.init_app(app, locale_selector=get_locale)
 
     db.init_app(app)
 

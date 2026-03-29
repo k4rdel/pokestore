@@ -3,6 +3,7 @@ from app.forms import LoginForm, RegisterForm
 from app.models import User
 from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
+from flask import request
 import requests
 
 main_bp = Blueprint("main", __name__)
@@ -27,6 +28,12 @@ def get_sets():
 @main_bp.route("/")
 def index():
     return "Home page"
+
+@main_bp.route("/lang/<lang>")
+def set_language(lang):
+    if lang in ["en", "pl"]:
+        session["lang"] = lang
+    return redirect(request.referrer or url_for("main.sets"))
 
 @main_bp.route("/register", methods=["GET", "POST"])
 def register():
