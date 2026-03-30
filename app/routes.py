@@ -118,12 +118,13 @@ def cards(set_id="all"):
         carts = asyncio.run(tcgdex.card.list(Query().equal("name", query)))
         searched_cards = []
         for card in carts:
-            searched_cards.append({
-                "id": card.id,
-                "name": card.name,
-                "image": card.image + "/low.jpg",
-                "localId": card.localId,
-            })
+            if not card.id.startswith("A") and not card.id.startswith("P-A") and not card.id.startswith("B") and not card.id.startswith("P-B") and not card.id.startswith("jumbo"):
+                searched_cards.append({
+                    "id": card.id,
+                    "name": card.name,
+                    "image": card.image + "/low.jpg",
+                    "localId": card.localId,
+                })
         print(carts)
         return render_template("cards.html", cards=searched_cards, set_name=f"Search results for '{query}'", card_count=len(searched_cards), query=query)
     else:
@@ -170,13 +171,20 @@ def card(card_id="all"):
     attacks = card_data.get("attacks")
     
     abilities = card_data.get("abilities")
-    
-    pricing = {
-        "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
-        "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
-        "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
-        "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
-    }
+    try:
+        pricing = {
+            "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
+            "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
+            "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
+            "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
+        }
+    except AttributeError:
+        pricing = {
+            "updated": "0",
+            "trend": "0",
+            "low": "0",
+            "avg": "0"
+        }
     
     return render_template("card.html", card=card_info, about_card=about_card, attacks=attacks, abilities=abilities, pricing=pricing)
 
