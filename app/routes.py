@@ -1,10 +1,11 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, session
 from app.forms import LoginForm, RegisterForm
-from app.models import User
+from app.models import User, Cards
 from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request
 import requests
+from flask_paginate import Pagination, get_page_parameter
 
 main_bp = Blueprint("main", __name__)
 
@@ -84,7 +85,6 @@ def register():
 @main_bp.route("/login", methods=["GET", "POST"])
 def login():
     form = LoginForm()
-
     if form.validate_on_submit():
         username = form.username.data
         password = form.password.data
@@ -108,6 +108,19 @@ def sets():
 def other():
     return render_template("other.html", sets=get_sets())
 
+@main_bp.route('/all_cards')
+def all_cards():
+    page = request.args.get('page', 1, type=int)
+    per_page = 50
+    
+    pagination = Cards.query.order_by(Cards.name.asc()).paginate(
+        page=page, 
+        per_page=per_page, 
+        error_out=False
+    )
+    
+    return render_template('all_cards.html', cards=pagination.items, pagination=pagination, set=set)
+
 @main_bp.route("/cards")
 @main_bp.route("/cards/<set_id>")
 def cards(set_id="all"):
@@ -123,7 +136,7 @@ def cards(set_id="all"):
         cards.append({
             "id": card.get("id"),
             "name": card.get("name"),
-            "image": card.get("image") + "/low.jpg",
+            "image": card.get("image") + "/low.jpg" if card.get("image") else "/static/default.png",
             "localId": card.get("localId"),
         })
 
@@ -137,7 +150,7 @@ def card(card_id="all"):
     
     card_info = {
         "name": card_data.get("name"),
-        "image": card_data.get("image") + "/high.jpg",
+        "image": card_data.get("image") + "/high.jpg" if card_data.get("image") else "/static/default.png",
         "localId": card_data.get("localId"),
         "card_count": card_data.get("set", {}).get("cardCount", {}).get("total", 0),
         "setName": card_data.get("set", {}).get("name", 0),
@@ -156,12 +169,20 @@ def card(card_id="all"):
     
     abilities = card_data.get("abilities")
     
-    pricing = {
-        "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
-        "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
-        "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
-        "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
-    }
+    if card_data.get("pricing", {}).get("cardmarket", {}):
+        pricing = {
+            "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
+            "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
+            "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
+            "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
+        }
+    else:
+        pricing = {
+            "updated": "???",
+            "trend": "???",
+            "low": "???",
+            "avg": "???",
+        }
     
     return render_template("card.html", card=card_info, about_card=about_card, attacks=attacks, abilities=abilities, pricing=pricing)
 

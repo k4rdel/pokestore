@@ -9,3 +9,4 @@ wtforms
 email_validator
 requests
 flask-babel
+flask_paginate

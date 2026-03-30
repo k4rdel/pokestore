@@ -12,7 +12,7 @@
                     <a href="{{ url_for('main.card', card_id=card.id, card_count=card_count) }}" class="text-decoration-none">
                         <div class="cards-card">
                             <div class="cards-image-container">
-                                <img src="{{ card.image }}" alt="{{ card.name }}" class="cards-image">
+                                <img src="{{ card.image }}" alt="{{ card.name }}" class="cards-image img-fluid">
                             </div>
                             <div class="cards-info">
                                 <p class="cards-id">{{ card.localId }}</p>

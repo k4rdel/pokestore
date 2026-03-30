@@ -10,3 +10,4 @@ instance/
 app/translations/*/LC_MESSAGES/*.mo
 .DS_Store
 Thumbs.db
+sync_cards.py
