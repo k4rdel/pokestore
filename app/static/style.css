@@ -28,6 +28,24 @@ body{
     margin-bottom: 0.2rem !important;
 }
 
+.navbar .account{
+    font-size: 2.5rem;
+}
+
+.navbar .account i{
+    color: #fff; 
+}
+
+.lang{
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.lang img{
+    width: 50px;
+    border-radius: 25px;
+    box-shadow: 0 0 25px rgb(0, 0, 0);
+}
+
 /* sets.html */
 
 .set-card {
