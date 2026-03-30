@@ -24,7 +24,7 @@
             </ul>
         </div>
         <div class="col-4">
-            <form class="d-flex" role="search" method="GET" action="{{ request.path }}">
+            <form class="d-flex" role="search" method="GET" action="/cards/search">
                 <input class="form-control me-2" type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="{{ _('Search cards') }}" aria-label="Search">
                 <button class="btn btn-outline-warning" type="submit">{{ _('Search') }}</button>
             </form>

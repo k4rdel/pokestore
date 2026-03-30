@@ -37,22 +37,7 @@ def translate_value(value, lang):
         return value
     return TRANSLATIONS.get(lang, {}).get(value, value)
 
-def get_sets(query=""):
-    if query:
-        results = asyncio.run(
-            tcgdex.set.list(Query().contains("name", query))
-        )
-        sets = [
-            {
-                "id": s.id,
-                "name": s.name,
-                "image": s.get_logo_url("png"),
-                "card_count": s.cardCount.total if s.cardCount else 0
-            }
-            for s in (results or [])
-        ]
-        return sets
-
+def get_sets():
     response = requests.get("https://api.tcgdex.net/v2/en/sets")
     sets_data = response.json()
     sets = [
@@ -119,43 +104,45 @@ def login():
 
 @main_bp.route("/sets")
 def sets():
-    query = request.args.get("q", "")
-    return render_template("sets.html", sets=get_sets(query), query=query)
+    return render_template("sets.html", sets=get_sets())
 
 @main_bp.route("/other")
 def other():
-    query = request.args.get("q", "")
-    return render_template("other.html", sets=get_sets(query), query=query)
+    return render_template("other.html", sets=get_sets())
 
 @main_bp.route("/cards")
 @main_bp.route("/cards/<set_id>")
 def cards(set_id="all"):
-    response = requests.get(f"https://api.tcgdex.net/v2/en/sets/{set_id}")
-    cards_data = response.json()
+    if set_id == "search":
+        query = request.args.get("q", "").title()
+        carts = asyncio.run(tcgdex.card.list(Query().equal("name", query)))
+        searched_cards = []
+        for card in carts:
+            searched_cards.append({
+                "id": card.id,
+                "name": card.name,
+                "image": card.image + "/low.jpg",
+                "localId": card.localId,
+            })
+        print(carts)
+        return render_template("cards.html", cards=searched_cards, set_name=f"Search results for '{query}'", card_count=len(searched_cards), query=query)
+    else:
+        response = requests.get(f"https://api.tcgdex.net/v2/en/sets/{set_id}")
+        cards_data = response.json()
 
-    card_count = cards_data.get("cardCount", {}).get("total", 0)
+        card_count = cards_data.get("cardCount", {}).get("total", 0)
 
-    query = request.args.get("q", "").lower()
-
-    allcards = cards_data.get("cards", [])
-    
-    cards = []
-    for card in allcards:
-        cards.append({
-            "id": card.get("id"),
-            "name": card.get("name"),
-            "image": card.get("image") + "/low.jpg",
-            "localId": card.get("localId"),
-        })
-
-    if query:
-        q = query.lower()
-        cards = [
-            c for c in cards
-            if q in c["name"].lower() or q in str(c["localId"]).lower()
-        ]
-    
-    return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count, query=query)
+        allcards = cards_data.get("cards", [])
+        
+        cards = []
+        for card in allcards:
+            cards.append({
+                "id": card.get("id"),
+                "name": card.get("name"),
+                "image": card.get("image") + "/low.jpg",
+                "localId": card.get("localId"),
+            })
+        return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count, query=query)
 
 @main_bp.route("/card/<card_id>")
 def card(card_id="all"):
