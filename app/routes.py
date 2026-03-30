@@ -4,9 +4,12 @@ from app.models import User
 from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request
+from tcgdexsdk import TCGdex, Query
 import requests
+import asyncio
 
 main_bp = Blueprint("main", __name__)
+tcgdex = TCGdex("en")
 
 TRANSLATIONS = {
     "pl": {
@@ -34,10 +37,24 @@ def translate_value(value, lang):
         return value
     return TRANSLATIONS.get(lang, {}).get(value, value)
 
-def get_sets():
+def get_sets(query=""):
+    if query:
+        results = asyncio.run(
+            tcgdex.set.list(Query().contains("name", query))
+        )
+        sets = [
+            {
+                "id": s.id,
+                "name": s.name,
+                "image": s.get_logo_url("png"),
+                "card_count": s.cardCount.total if s.cardCount else 0
+            }
+            for s in (results or [])
+        ]
+        return sets
+
     response = requests.get("https://api.tcgdex.net/v2/en/sets")
     sets_data = response.json()
-
     sets = [
         {
             "id": s.get("id"),
@@ -102,11 +119,13 @@ def login():
 
 @main_bp.route("/sets")
 def sets():
-    return render_template("sets.html", sets=get_sets())
+    query = request.args.get("q", "")
+    return render_template("sets.html", sets=get_sets(query), query=query)
 
 @main_bp.route("/other")
 def other():
-    return render_template("other.html", sets=get_sets())
+    query = request.args.get("q", "")
+    return render_template("other.html", sets=get_sets(query), query=query)
 
 @main_bp.route("/cards")
 @main_bp.route("/cards/<set_id>")
@@ -116,8 +135,10 @@ def cards(set_id="all"):
 
     card_count = cards_data.get("cardCount", {}).get("total", 0)
 
-    allcards = cards_data.get("cards", [])
+    query = request.args.get("q", "").lower()
 
+    allcards = cards_data.get("cards", [])
+    
     cards = []
     for card in allcards:
         cards.append({
@@ -127,7 +148,14 @@ def cards(set_id="all"):
             "localId": card.get("localId"),
         })
 
-    return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count)
+    if query:
+        q = query.lower()
+        cards = [
+            c for c in cards
+            if q in c["name"].lower() or q in str(c["localId"]).lower()
+        ]
+    
+    return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count, query=query)
 
 @main_bp.route("/card/<card_id>")
 def card(card_id="all"):
