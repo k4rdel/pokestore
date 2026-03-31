@@ -143,7 +143,7 @@ def cards(set_id="all"):
                 "image": card.get("image") + "/low.jpg",
                 "localId": card.get("localId"),
             })
-        return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count, query=query)
+        return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count)
 
 @main_bp.route("/card/<card_id>")
 def card(card_id="all"):
