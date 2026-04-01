@@ -117,14 +117,18 @@ def cards(set_id="all"):
         query = request.args.get("q", "").title()
         carts = asyncio.run(tcgdex.card.list(Query().equal("name", query)))
         searched_cards = []
+        
         for card in carts:
             if not card.id.startswith("A") and not card.id.startswith("P-A") and not card.id.startswith("B") and not card.id.startswith("P-B") and not card.id.startswith("jumbo"):
-                searched_cards.append({
-                    "id": card.id,
-                    "name": card.name,
-                    "image": card.image + "/low.jpg",
-                    "localId": card.localId,
-                })
+                try:
+                    searched_cards.append({
+                        "id": card.id,
+                        "name": card.name,
+                        "image": card.image + "/low.jpg",
+                        "localId": card.localId,
+                    })
+                except TypeError:
+                    pass
         print(carts)
         return render_template("cards.html", cards=searched_cards, set_name=f"Search results for '{query}'", card_count=len(searched_cards), query=query)
     else:
