@@ -114,8 +114,14 @@ def other():
 @main_bp.route("/cards/<set_id>")
 def cards(set_id="all"):
     if set_id == "search":
-        query = request.args.get("q", "").title()
-        carts = asyncio.run(tcgdex.card.list(Query().equal("name", query)))
+        query = request.args.get("q", "").strip()
+        if query == '':
+            return redirect(url_for("main.sets"))
+        try:
+            carts = asyncio.run(tcgdex.card.list(Query().contains("name", query.title())))
+            carts = [c for c in carts if c.name and c.name.lower().startswith(query.lower())]
+        except Exception as e:
+            carts = []
         searched_cards = []
         
         for card in carts:
@@ -129,7 +135,6 @@ def cards(set_id="all"):
                     })
                 except TypeError:
                     pass
-        print(carts)
         return render_template("cards.html", cards=searched_cards, set_name=f"Search results for '{query}'", card_count=len(searched_cards), query=query)
     else:
         response = requests.get(f"https://api.tcgdex.net/v2/en/sets/{set_id}")
