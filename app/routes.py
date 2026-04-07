@@ -4,9 +4,12 @@ from app.models import User, Cards
 from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request
+from tcgdexsdk import TCGdex, Query
 import requests
+import asyncio
 
 main_bp = Blueprint("main", __name__)
+tcgdex = TCGdex("en")
 
 TRANSLATIONS = {
     "pl": {
@@ -37,7 +40,6 @@ def translate_value(value, lang):
 def get_sets():
     response = requests.get("https://api.tcgdex.net/v2/en/sets")
     sets_data = response.json()
-
     sets = [
         {
             "id": s.get("id"),
