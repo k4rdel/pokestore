@@ -4,8 +4,6 @@ ENV/
 **/__pycache__/
 *.py[cod]
 *$py.class
-instance/
-*.db
 *.sqlite3
 app/translations/*/LC_MESSAGES/*.mo
 .DS_Store

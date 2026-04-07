@@ -5,7 +5,6 @@ from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request
 import requests
-from flask_paginate import Pagination, get_page_parameter
 
 main_bp = Blueprint("main", __name__)
 
@@ -111,11 +110,15 @@ def other():
 @main_bp.route('/all_cards')
 def all_cards():
     page = request.args.get('page', 1, type=int)
-    per_page = 50
+    search_query = request.args.get('q', '')
     
-    pagination = Cards.query.order_by(Cards.name.asc()).paginate(
+    query = Cards.query
+    if search_query:
+        query = query.filter(Cards.name.ilike(f'%{search_query}%'))
+    
+    pagination = query.order_by(Cards.name.asc()).paginate(
         page=page, 
-        per_page=per_page, 
+        per_page=52,
         error_out=False
     )
     

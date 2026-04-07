@@ -6,6 +6,9 @@
 {% block content %}
     <div class="container">
         <div class="row g-4 mt-1">
+            {% if request.args.get('q') %}
+                <p class="text-secondary">{{ _('Search results for') }}: <strong>"{{ request.args.get('q') }}"</strong></p>
+            {% endif %}
             {% for card in cards %}
                 <div class="col-6 col-md-4 col-lg-3">
                     <a href="{{ url_for('main.card', card_id=card.set, card_count=card_count) }}" class="text-decoration-none">
@@ -33,7 +36,7 @@
             {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
                 {% if page_num %}
                     <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
-                        <a class="page-link {% if page_num == pagination.page %}bg-warning text-dark border-warning{% else %}bg-dark text-white border-dark{% endif %}" href="{{ url_for('main.all_cards', page=page_num) }}">{{ page_num }}</a>
+                        <a class="page-link {% if page_num == pagination.page %}bg-warning text-dark border-warning{% else %}bg-dark text-white border-dark{% endif %}" href="{{ url_for('main.all_cards', page=page_num, q=request.args.get('q')) }}">{{ page_num }}</a>
                     </li>
                 {% else %}
                     <li class="page-item disabled"><span class="page-link bg-dark text-secondary border-dark">...</span></li>
