@@ -4,9 +4,12 @@ from app.models import User
 from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request
+from tcgdexsdk import TCGdex, Query
 import requests
+import asyncio
 
 main_bp = Blueprint("main", __name__)
+tcgdex = TCGdex("en")
 
 TRANSLATIONS = {
     "pl": {
@@ -37,7 +40,6 @@ def translate_value(value, lang):
 def get_sets():
     response = requests.get("https://api.tcgdex.net/v2/en/sets")
     sets_data = response.json()
-
     sets = [
         {
             "id": s.get("id"),
@@ -111,23 +113,46 @@ def other():
 @main_bp.route("/cards")
 @main_bp.route("/cards/<set_id>")
 def cards(set_id="all"):
-    response = requests.get(f"https://api.tcgdex.net/v2/en/sets/{set_id}")
-    cards_data = response.json()
+    if set_id == "search":
+        query = request.args.get("q", "").strip()
+        if query == '':
+            return redirect(url_for("main.sets"))
+        try:
+            carts = asyncio.run(tcgdex.card.list(Query().contains("name", query.title())))
+            carts = [c for c in carts if c.name and c.name.lower().startswith(query.lower())]
+        except Exception as e:
+            carts = []
+        searched_cards = []
+        
+        for card in carts:
+            if not card.id.startswith("A") and not card.id.startswith("P-A") and not card.id.startswith("B") and not card.id.startswith("P-B") and not card.id.startswith("jumbo"):
+                try:
+                    searched_cards.append({
+                        "id": card.id,
+                        "name": card.name,
+                        "image": card.image + "/low.jpg",
+                        "localId": card.localId,
+                    })
+                except TypeError:
+                    pass
+        return render_template("cards.html", cards=searched_cards, set_name=f"Search results for '{query}'", card_count=len(searched_cards), query=query)
+    else:
+        response = requests.get(f"https://api.tcgdex.net/v2/en/sets/{set_id}")
+        cards_data = response.json()
 
-    card_count = cards_data.get("cardCount", {}).get("total", 0)
+        card_count = cards_data.get("cardCount", {}).get("total", 0)
 
-    allcards = cards_data.get("cards", [])
-
-    cards = []
-    for card in allcards:
-        cards.append({
-            "id": card.get("id"),
-            "name": card.get("name"),
-            "image": card.get("image") + "/low.jpg",
-            "localId": card.get("localId"),
-        })
-
-    return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count)
+        allcards = cards_data.get("cards", [])
+        
+        cards = []
+        for card in allcards:
+            cards.append({
+                "id": card.get("id"),
+                "name": card.get("name"),
+                "image": card.get("image") + "/low.jpg",
+                "localId": card.get("localId"),
+            })
+        return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count)
 
 @main_bp.route("/card/<card_id>")
 def card(card_id="all"):
@@ -155,13 +180,20 @@ def card(card_id="all"):
     attacks = card_data.get("attacks")
     
     abilities = card_data.get("abilities")
-    
-    pricing = {
-        "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
-        "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
-        "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
-        "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
-    }
+    try:
+        pricing = {
+            "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
+            "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
+            "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
+            "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
+        }
+    except AttributeError:
+        pricing = {
+            "updated": "0",
+            "trend": "0",
+            "low": "0",
+            "avg": "0"
+        }
     
     return render_template("card.html", card=card_info, about_card=about_card, attacks=attacks, abilities=abilities, pricing=pricing)
 
