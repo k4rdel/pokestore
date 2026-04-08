@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, session
 from app.forms import LoginForm, RegisterForm
-from app.models import User
+from app.models import User, Cards
 from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request
@@ -86,7 +86,6 @@ def register():
 @main_bp.route("/login", methods=["GET", "POST"])
 def login():
     form = LoginForm()
-
     if form.validate_on_submit():
         username = form.username.data
         password = form.password.data
@@ -110,65 +109,70 @@ def sets():
 def other():
     return render_template("other.html", sets=get_sets())
 
+@main_bp.route('/all_cards')
+def all_cards():
+    page = request.args.get('page', 1, type=int)
+    search_query = request.args.get('q', '')
+    
+    query = Cards.query
+    if search_query:
+        query = query.filter(Cards.name.ilike(f'%{search_query}%'))
+    
+    pagination = query.order_by(Cards.name.asc()).paginate(
+        page=page, 
+        per_page=52,
+        error_out=False
+    )
+    
+    return render_template('all_cards.html', cards=pagination.items, pagination=pagination, set=set)
+
 @main_bp.route("/cards")
 @main_bp.route("/cards/<set_id>")
 def cards(set_id="all"):
-    if set_id == "search":
-        query = request.args.get("q", "").strip()
-        if query == '':
-            return redirect(url_for("main.sets"))
-        try:
-            carts = asyncio.run(tcgdex.card.list(Query().contains("name", query.title())))
-            carts = [c for c in carts if c.name and c.name.lower().startswith(query.lower())]
-        except Exception as e:
-            carts = []
-        searched_cards = []
-        
-        for card in carts:
-            if not card.id.startswith("A") and not card.id.startswith("P-A") and not card.id.startswith("B") and not card.id.startswith("P-B") and not card.id.startswith("jumbo"):
-                try:
-                    searched_cards.append({
-                        "id": card.id,
-                        "name": card.name,
-                        "image": card.image + "/low.jpg",
-                        "localId": card.localId,
-                    })
-                except TypeError:
-                    pass
-        return render_template("cards.html", cards=searched_cards, set_name=f"Search results for '{query}'", card_count=len(searched_cards), query=query)
-    else:
-        response = requests.get(f"https://api.tcgdex.net/v2/en/sets/{set_id}")
-        cards_data = response.json()
+    response = requests.get(f"https://api.tcgdex.net/v2/en/sets/{set_id}")
+    cards_data = response.json()
 
-        card_count = cards_data.get("cardCount", {}).get("total", 0)
+    card_count = cards_data.get("cardCount", {}).get("total", 0)
 
-        allcards = cards_data.get("cards", [])
-        
-        cards = []
-        for card in allcards:
-            cards.append({
-                "id": card.get("id"),
-                "name": card.get("name"),
-                "image": card.get("image") + "/low.jpg",
-                "localId": card.get("localId"),
-            })
-        return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count)
+    allcards = cards_data.get("cards", [])
+
+    cards = []
+    for card in allcards:
+        cards.append({
+            "id": card.get("id"),
+            "name": card.get("name"),
+            "image": card.get("image") + "/low.jpg" if card.get("image") else "/static/default.png",
+            "localId": card.get("localId"),
+        })
+
+    return render_template("cards.html", cards=cards, set_name=cards_data.get("name"), card_count=card_count)
 
 @main_bp.route("/card/<card_id>")
 def card(card_id="all"):
     response = requests.get(f"https://api.tcgdex.net/v2/en/cards/{card_id}")
     card_data = response.json()
     lang = session.get("lang", "en")
-    
-    card_info = {
-        "name": card_data.get("name"),
-        "image": card_data.get("image") + "/high.jpg",
-        "localId": card_data.get("localId"),
-        "card_count": card_data.get("set", {}).get("cardCount", {}).get("total", 0),
-        "setName": card_data.get("set", {}).get("name", 0),
-        "setId": card_data.get("set", {}).get("id", 0),
-        "setLogo": card_data.get("set", {}).get("logo", 0) + ".png"
-    }
+    try:
+        card_info = {
+            "name": card_data.get("name"),
+            "image": card_data.get("image") + "/high.jpg" if card_data.get("image") else "/static/default.png",
+            "localId": card_data.get("localId"),
+            "card_count": card_data.get("set", {}).get("cardCount", {}).get("total", 0),
+            "setName": card_data.get("set", {}).get("name", 0),
+            "setId": card_data.get("set", {}).get("id", 0),
+            "setLogo": card_data.get("set", {}).get("logo", 0) + ".png"
+        }
+    except TypeError:
+        card_info = {
+            "name": card_data.get("name"),
+            "image": card_data.get("image") + "/high.jpg" if card_data.get("image") else "/static/default.png",
+            "localId": card_data.get("localId"),
+            "card_count": card_data.get("set", {}).get("cardCount", {}).get("total", 0),
+            "setName": card_data.get("set", {}).get("name", 0),
+            "setId": card_data.get("set", {}).get("id", 0),
+            "setLogo": "/static/missing_default.png"
+        }
+        
     
     about_card = {
         translate_value("stage", lang): translate_value(card_data.get("stage"), lang),
@@ -180,19 +184,20 @@ def card(card_id="all"):
     attacks = card_data.get("attacks")
     
     abilities = card_data.get("abilities")
-    try:
+    
+    if card_data.get("pricing", {}).get("cardmarket", {}):
         pricing = {
             "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
             "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
             "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
             "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
         }
-    except AttributeError:
+    else:
         pricing = {
-            "updated": "0",
-            "trend": "0",
-            "low": "0",
-            "avg": "0"
+            "updated": "???",
+            "trend": "???",
+            "low": "???",
+            "avg": "???",
         }
     
     return render_template("card.html", card=card_info, about_card=about_card, attacks=attacks, abilities=abilities, pricing=pricing)

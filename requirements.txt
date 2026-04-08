@@ -9,4 +9,4 @@ wtforms
 email_validator
 requests
 flask-babel
-tcgdex-sdk
+flask_paginate
