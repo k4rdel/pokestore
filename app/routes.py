@@ -152,16 +152,27 @@ def card(card_id="all"):
     response = requests.get(f"https://api.tcgdex.net/v2/en/cards/{card_id}")
     card_data = response.json()
     lang = session.get("lang", "en")
-    
-    card_info = {
-        "name": card_data.get("name"),
-        "image": card_data.get("image") + "/high.jpg" if card_data.get("image") else "/static/default.png",
-        "localId": card_data.get("localId"),
-        "card_count": card_data.get("set", {}).get("cardCount", {}).get("total", 0),
-        "setName": card_data.get("set", {}).get("name", 0),
-        "setId": card_data.get("set", {}).get("id", 0),
-        "setLogo": card_data.get("set", {}).get("logo", 0) + ".png"
-    }
+    try:
+        card_info = {
+            "name": card_data.get("name"),
+            "image": card_data.get("image") + "/high.jpg" if card_data.get("image") else "/static/default.png",
+            "localId": card_data.get("localId"),
+            "card_count": card_data.get("set", {}).get("cardCount", {}).get("total", 0),
+            "setName": card_data.get("set", {}).get("name", 0),
+            "setId": card_data.get("set", {}).get("id", 0),
+            "setLogo": card_data.get("set", {}).get("logo", 0) + ".png"
+        }
+    except TypeError:
+        card_info = {
+            "name": card_data.get("name"),
+            "image": card_data.get("image") + "/high.jpg" if card_data.get("image") else "/static/default.png",
+            "localId": card_data.get("localId"),
+            "card_count": card_data.get("set", {}).get("cardCount", {}).get("total", 0),
+            "setName": card_data.get("set", {}).get("name", 0),
+            "setId": card_data.get("set", {}).get("id", 0),
+            "setLogo": "/static/missing_default.png"
+        }
+        
     
     about_card = {
         translate_value("stage", lang): translate_value(card_data.get("stage"), lang),
