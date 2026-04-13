@@ -1,15 +1,14 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, session
-from app.forms import LoginForm, RegisterForm
-from app.models import User, Cards
+from flask import Blueprint, render_template, redirect, url_for, flash, session, current_app
+from app.forms import ChangePasswordForm, LoginForm, RegisterForm
+from app.models import User, Cards, Collencion
 from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request
-from tcgdexsdk import TCGdex, Query
+from datetime import datetime, timedelta, timezone
 import requests
-import asyncio
 
 main_bp = Blueprint("main", __name__)
-tcgdex = TCGdex("en")
+SESSION_TIMEOUT = timedelta(minutes=20)
 
 TRANSLATIONS = {
     "pl": {
@@ -213,7 +212,7 @@ def all_cards():
         error_out=False
     )
     
-    return render_template('all_cards.html', cards=pagination.items, pagination=pagination, set=set)
+    return render_template('all_cards.html', cards=pagination.items, pagination=pagination, search_query=search_query)
 
 @main_bp.route("/cards")
 @main_bp.route("/cards/<set_id>")
@@ -285,8 +284,15 @@ def card(card_id="all"):
     response = requests.get(f"https://api.tcgdex.net/v2/en/cards/{card_id}")
     card_data = response.json()
     lang = session.get("lang", "en")
+    if user_id == 0:
+        collection_card = False
+    else:
+        collection_card = Collencion.query.filter_by(user_id=user_id, card_id=card_id).first()
+        collection_card = bool(collection_card)
+
     try:
         card_info = {
+            "id": card_data.get("id"),
             "name": card_data.get("name"),
             "image": card_data.get("image") + "/high.jpg" if card_data.get("image") else "/static/default.png",
             "localId": card_data.get("localId"),
@@ -297,6 +303,7 @@ def card(card_id="all"):
         }
     except TypeError:
         card_info = {
+            "id": card_data.get("id"),
             "name": card_data.get("name"),
             "image": card_data.get("image") + "/high.jpg" if card_data.get("image") else "/static/default.png",
             "localId": card_data.get("localId"),
@@ -317,7 +324,8 @@ def card(card_id="all"):
     attacks = card_data.get("attacks")
 
     abilities = card_data.get("abilities")
-    cardmarket_pricing = card_data.get("pricing", {}).get("cardmarket") or {}
+    
+    cardmarket_pricing = (card_data.get("pricing") or {}).get("cardmarket") or {}
 
     if cardmarket_pricing:
         pricing = {
@@ -333,7 +341,7 @@ def card(card_id="all"):
             "low": "???",
             "avg": "???",
         }
-
+    
     return render_template("card.html", card=card_info, about_card=about_card, attacks=attacks, abilities=abilities, pricing=pricing, collection_card=collection_card)
 
 @main_bp.route("/collection")
