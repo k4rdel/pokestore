@@ -1,14 +1,15 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, session, current_app
-from app.forms import ChangePasswordForm, LoginForm, RegisterForm
-from app.models import User, Cards, Collencion
+from flask import Blueprint, render_template, redirect, url_for, flash, session
+from app.forms import LoginForm, RegisterForm
+from app.models import User, Cards
 from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request
-from datetime import datetime, timedelta, timezone
+from tcgdexsdk import TCGdex, Query
 import requests
+import asyncio
 
 main_bp = Blueprint("main", __name__)
-SESSION_TIMEOUT = timedelta(minutes=20)
+tcgdex = TCGdex("en")
 
 TRANSLATIONS = {
     "pl": {
@@ -58,7 +59,6 @@ def translate_value(value, lang):
 def get_sets():
     response = requests.get("https://api.tcgdex.net/v2/en/sets")
     sets_data = response.json()
-
     sets = [
         {
             "id": s.get("id"),
@@ -141,7 +141,6 @@ def register():
 @main_bp.route("/login", methods=["GET", "POST"])
 def login():
     form = LoginForm()
-
     if form.validate_on_submit():
         username = form.username.data
         password = form.password.data
@@ -199,23 +198,22 @@ def sets():
 def other():
     return render_template("other.html", sets=get_sets())
 
-
-@main_bp.route("/all_cards")
+@main_bp.route('/all_cards')
 def all_cards():
-    page = request.args.get("page", 1, type=int)
-    search_query = request.args.get("q", "", type=str).strip()
-
+    page = request.args.get('page', 1, type=int)
+    search_query = request.args.get('q', '')
+    
     query = Cards.query
     if search_query:
-        query = query.filter(Cards.name.ilike(f"%{search_query}%"))
-
+        query = query.filter(Cards.name.ilike(f'%{search_query}%'))
+    
     pagination = query.order_by(Cards.name.asc()).paginate(
-        page=page,
+        page=page, 
         per_page=52,
-        error_out=False,
+        error_out=False
     )
-
-    return render_template("all_cards.html", cards=pagination.items, pagination=pagination, search_query=search_query)
+    
+    return render_template('all_cards.html', cards=pagination.items, pagination=pagination, set=set)
 
 @main_bp.route("/cards")
 @main_bp.route("/cards/<set_id>")
@@ -287,17 +285,8 @@ def card(card_id="all"):
     response = requests.get(f"https://api.tcgdex.net/v2/en/cards/{card_id}")
     card_data = response.json()
     lang = session.get("lang", "en")
-    if user_id == 0:
-        collection_card = False
-    else:
-        collection_card = Collencion.query.filter_by(user_id=user_id, card_id=card_id).first()
-        if collection_card:
-            collection_card = True
-        else:
-            collection_card = False
     try:
         card_info = {
-            "id": card_data.get("id"),
             "name": card_data.get("name"),
             "image": card_data.get("image") + "/high.jpg" if card_data.get("image") else "/static/default.png",
             "localId": card_data.get("localId"),
@@ -308,7 +297,6 @@ def card(card_id="all"):
         }
     except TypeError:
         card_info = {
-            "id": card_data.get("id"),
             "name": card_data.get("name"),
             "image": card_data.get("image") + "/high.jpg" if card_data.get("image") else "/static/default.png",
             "localId": card_data.get("localId"),
@@ -317,7 +305,7 @@ def card(card_id="all"):
             "setId": card_data.get("set", {}).get("id", 0),
             "setLogo": "/static/missing_default.png"
         }
-
+        
     
     about_card = {
         translate_value("stage", lang): translate_value(card_data.get("stage"), lang),
@@ -329,13 +317,21 @@ def card(card_id="all"):
     attacks = card_data.get("attacks")
 
     abilities = card_data.get("abilities")
-
-    pricing = {
-        "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
-        "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
-        "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
-        "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
-    }
+    
+    if card_data.get("pricing", {}).get("cardmarket", {}):
+        pricing = {
+            "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
+            "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
+            "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
+            "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
+        }
+    else:
+        pricing = {
+            "updated": "???",
+            "trend": "???",
+            "low": "???",
+            "avg": "???",
+        }
     
     return render_template("card.html", card=card_info, about_card=about_card, attacks=attacks, abilities=abilities, pricing=pricing, collection_card=collection_card)
 
