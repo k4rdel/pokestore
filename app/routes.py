@@ -1,12 +1,14 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, session
-from app.forms import LoginForm, RegisterForm
+from flask import Blueprint, render_template, redirect, url_for, flash, session, current_app
+from app.forms import ChangePasswordForm, LoginForm, RegisterForm
 from app.models import User, Cards, Collencion
 from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request
+from datetime import datetime, timedelta, timezone
 import requests
 
 main_bp = Blueprint("main", __name__)
+SESSION_TIMEOUT = timedelta(minutes=20)
 
 TRANSLATIONS = {
     "pl": {
@@ -29,6 +31,25 @@ TRANSLATIONS = {
     }
 }
 
+
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
+def clear_session_keep_lang():
+    lang = session.get("lang")
+    session.clear()
+    if lang in ["en", "pl"]:
+        session["lang"] = lang
+
+
+def reset_user_session(user_id):
+    clear_session_keep_lang()
+    session.permanent = False
+    session["user_id"] = user_id
+    session["last_seen"] = utc_now().isoformat()
+    session["app_boot_id"] = current_app.config.get("APP_SESSION_BOOT_ID")
+
 def translate_value(value, lang):
     if not value:
         return value
@@ -50,6 +71,41 @@ def get_sets():
     sets.reverse()
     
     return sets
+
+
+@main_bp.before_app_request
+def enforce_session_timeout():
+    if request.endpoint == "static":
+        return
+
+    if not session.get("user_id"):
+        return
+
+    app_boot_id = current_app.config.get("APP_SESSION_BOOT_ID")
+    if session.get("app_boot_id") != app_boot_id:
+        clear_session_keep_lang()
+        flash("Please log in again")
+        return redirect(url_for("main.login"))
+
+    now = utc_now()
+    last_seen_raw = session.get("last_seen")
+
+    if last_seen_raw:
+        try:
+            last_seen = datetime.fromisoformat(last_seen_raw)
+            if last_seen.tzinfo is None:
+                last_seen = last_seen.replace(tzinfo=timezone.utc)
+        except ValueError:
+            clear_session_keep_lang()
+            flash("Session invalid. Please log in again")
+            return redirect(url_for("main.login"))
+
+        if now - last_seen > SESSION_TIMEOUT:
+            clear_session_keep_lang()
+            flash("Session expired. Please log in again")
+            return redirect(url_for("main.login"))
+
+    session["last_seen"] = now.isoformat()
 
 @main_bp.route("/")
 def index():
@@ -77,7 +133,7 @@ def register():
         db.session.add(user)
         db.session.commit()
 
-        session["user_id"] = user.id
+        reset_user_session(user.id)
         return redirect(url_for("main.account"))
 
     return render_template("register.html", form=form)
@@ -93,14 +149,21 @@ def login():
         user = User.query.filter_by(username=username).first()
 
         if user and check_password_hash(user.password, password):
-            session["user_id"] = user.id
+            reset_user_session(user.id)
             return redirect(url_for("main.account"))
         else:
             flash("Invalid username or password")
 
     return render_template("login.html", form=form)
 
-@main_bp.route("/account")
+
+@main_bp.route("/logout")
+def logout():
+    clear_session_keep_lang()
+    flash("Logged out successfully", "success")
+    return redirect(url_for("main.login"))
+
+@main_bp.route("/account", methods=["GET", "POST"])
 def account():
     user_id = session.get("user_id")
 
@@ -114,7 +177,19 @@ def account():
         flash("User not found. Please log in again")
         return redirect(url_for("main.login"))
 
-    return render_template("account.html", username=user.username)
+    form = ChangePasswordForm()
+
+    if form.validate_on_submit():
+        password = form.new_password.data
+
+        assert password is not None
+        user.password = generate_password_hash(password)
+
+        db.session.commit()
+        flash("Password updated successfully", "success")
+        return redirect(url_for("main.account"))
+    
+    return render_template("account.html", username=user.username,form=form)
 
 @main_bp.route("/sets")
 def sets():
@@ -124,9 +199,30 @@ def sets():
 def other():
     return render_template("other.html", sets=get_sets())
 
+
+@main_bp.route("/all_cards")
+def all_cards():
+    page = request.args.get("page", 1, type=int)
+    search_query = request.args.get("q", "", type=str).strip()
+
+    query = Cards.query
+    if search_query:
+        query = query.filter(Cards.name.ilike(f"%{search_query}%"))
+
+    pagination = query.order_by(Cards.name.asc()).paginate(
+        page=page,
+        per_page=52,
+        error_out=False,
+    )
+
+    return render_template("all_cards.html", cards=pagination.items, pagination=pagination, search_query=search_query)
+
 @main_bp.route("/cards")
 @main_bp.route("/cards/<set_id>")
 def cards(set_id="all"):
+    if set_id == "all":
+        return redirect(url_for("main.all_cards"))
+
     response = requests.get(f"https://api.tcgdex.net/v2/en/sets/{set_id}")
     cards_data = response.json()
 
@@ -139,7 +235,7 @@ def cards(set_id="all"):
         cards.append({
             "id": card.get("id"),
             "name": card.get("name"),
-            "image": card.get("image") + "/low.jpg",
+            "image": card.get("image") + "/low.jpg" if card.get("image") else "/static/default.png",
             "localId": card.get("localId"),
         })
 
@@ -165,11 +261,40 @@ def add_to_collection(card_id):
     flash("Card added to your collection")
     return redirect(url_for("main.collection"))
 
+@main_bp.route("/collection/remove/<card_id>", methods=["POST"])
+def remove_from_collection(card_id):
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("Please log in first")
+        return redirect(url_for("main.login"))
+
+    collection_card = Collencion.query.filter_by(user_id=user_id, card_id=card_id).first()
+    if not collection_card:
+        flash("Card not found in your collection")
+        return redirect(url_for("main.collection"))
+
+    db.session.delete(collection_card)
+    db.session.commit()
+
+    flash("Card removed from your collection")
+    return redirect(url_for("main.collection"))
+
 @main_bp.route("/card/<card_id>")
 def card(card_id="all"):
+    user_id = session.get("user_id")
+    if not user_id:
+        user_id = 0
     response = requests.get(f"https://api.tcgdex.net/v2/en/cards/{card_id}")
     card_data = response.json()
     lang = session.get("lang", "en")
+    if user_id == 0:
+        collection_card = False
+    else:
+        collection_card = Collencion.query.filter_by(user_id=user_id, card_id=card_id).first()
+        if collection_card:
+            collection_card = True
+        else:
+            collection_card = False
     try:
         card_info = {
             "id": card_data.get("id"),
@@ -211,8 +336,8 @@ def card(card_id="all"):
         "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
         "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
     }
-
-    return render_template("card.html", card=card_info, about_card=about_card, attacks=attacks, abilities=abilities, pricing=pricing)
+    
+    return render_template("card.html", card=card_info, about_card=about_card, attacks=attacks, abilities=abilities, pricing=pricing, collection_card=collection_card)
 
 @main_bp.route("/collection")
 def collection():

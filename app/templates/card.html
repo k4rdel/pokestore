@@ -19,6 +19,12 @@
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button type="submit" class="btn btn-warning">{{ _('Add to collection') }}</button>
                 </form>
+                {% if collection_card %}
+                    <form method="POST" action="{{ url_for('main.remove_from_collection', card_id=card.id) }}" class="mb-3">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-warning">{{ _('Remove from collection') }}</button>
+                    </form>
+                {% endif %}
             {% else %}
                 <a href="{{ url_for('main.login') }}" class="btn btn-outline-warning mb-3">{{ _('Log in to add this card') }}</a>
             {% endif %}
@@ -92,7 +98,7 @@
                             <h1 class="h1 text-danger">€{{ pricing.low }}</h1>
                         </div>
                     </div>
-                    <p class="updated">{{ _('Last updated:') }} {{ pricing.updated[:10] }}</p>
+                    <p class="updated">{{ _('Last updated:') }} {{ pricing.updated }}</p>
                 </div>
             </div>
         </div>
