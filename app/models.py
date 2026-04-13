@@ -15,3 +15,15 @@ class Cards(db.Model):
     image = db.Column(db.String(100), nullable=False)
     localId = db.Column(db.Integer, nullable=False)
     set = db.Column(db.Integer, nullable=False)
+
+
+class Collencion(db.Model):
+    __tablename__ = "collencion"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    card_id = db.Column(db.String(64), nullable=False)
+
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "card_id", name="uq_collencion_user_card"),
+    )
