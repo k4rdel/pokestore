@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Account{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center mt-5">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card border-warning">
+                <div class="card-body text-center p-4">
+                    <h1 class="h3 mb-3">Account</h1>
+                    <p class="mb-0">Logged in as: <strong>{{ username }}</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
