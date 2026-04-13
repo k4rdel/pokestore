@@ -317,13 +317,14 @@ def card(card_id="all"):
     attacks = card_data.get("attacks")
 
     abilities = card_data.get("abilities")
-    
-    if card_data.get("pricing", {}).get("cardmarket", {}):
+    cardmarket_pricing = card_data.get("pricing", {}).get("cardmarket") or {}
+
+    if cardmarket_pricing:
         pricing = {
-            "updated": card_data.get("pricing", {}).get("cardmarket", {}).get("updated", 0),
-            "trend": card_data.get("pricing", {}).get("cardmarket", {}).get("trend", 0),
-            "low": card_data.get("pricing", {}).get("cardmarket", {}).get("low", 0),
-            "avg": card_data.get("pricing", {}).get("cardmarket", {}).get("avg", 0)
+            "updated": cardmarket_pricing.get("updated", 0),
+            "trend": cardmarket_pricing.get("trend", 0),
+            "low": cardmarket_pricing.get("low", 0),
+            "avg": cardmarket_pricing.get("avg", 0),
         }
     else:
         pricing = {
@@ -332,7 +333,7 @@ def card(card_id="all"):
             "low": "???",
             "avg": "???",
         }
-    
+
     return render_template("card.html", card=card_info, about_card=about_card, attacks=attacks, abilities=abilities, pricing=pricing, collection_card=collection_card)
 
 @main_bp.route("/collection")
