@@ -166,6 +166,44 @@ body{
     transform: scale(1.05);
 }
 
+.addToCollectionButton{
+    border: 1px solid rgb(11, 218, 0);
+    border-radius: 15px;
+    width: 50px;
+    height: 50px;
+    background-color: rgba(13, 255, 0, 0.187);
+    font-size: 30px;
+    color: rgb(11, 218, 0);
+    margin-top: 10px;
+    transition: 1s;
+    box-shadow: 0 0 15px rgba(13, 255, 0, 0.213);
+}
+
+.addToCollectionButton:hover{
+    background-color: rgba(13, 255, 0, 0.358);
+    transition: 1s;
+    box-shadow: 0 0 15px rgba(13, 255, 0, 0.735);
+}
+
+.removeToCollectionButton{
+    border: 1px solid rgb(255, 0, 0);
+    border-radius: 15px;
+    width: 50px;
+    height: 50px;
+    background-color: rgba(255, 0, 0, 0.303);
+    font-size: 30px;
+    color: rgb(255, 0, 0);
+    margin-top: 10px;
+    transition: 1s;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.592);
+}
+
+.removeToCollectionButton:hover{
+    background-color: rgba(255, 0, 0, 0.446);
+    transition: 1s;
+    box-shadow: 0 0 15px rgba(255, 0, 0, 0.857);
+}
+
 /* card.html */
 .info{
     display: flex;
