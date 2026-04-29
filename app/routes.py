@@ -175,6 +175,8 @@ def account():
         flash("User not found. Please log in again")
         return redirect(url_for("main.login"))
 
+    total_cards = Collencion.query.filter_by(user_id=user.id).count()
+
     form = ChangePasswordForm()
 
     if form.validate_on_submit():
@@ -187,7 +189,7 @@ def account():
         flash("Password updated successfully", "success")
         return redirect(url_for("main.account"))
     
-    return render_template("account.html", username=user.username,form=form)
+    return render_template("account.html", username=user.username, form=form, total_cards=total_cards)
 
 @main_bp.route("/sets")
 def sets():

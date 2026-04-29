@@ -27,6 +27,11 @@
                                 <button type="submit" class="addToCollectionButton">+</button>
                             </form>
                         {% endif %}
+                    {% else %}
+                        <form method="POST" action="{{ url_for('main.login') }}" class="mb-3">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="disabledToCollectionButton">+</button>
+                        </form>
                     {% endif %}
                 </div>
             </div>

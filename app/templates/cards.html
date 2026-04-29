@@ -5,7 +5,10 @@
 
 {% block content %}
     <div class="container py-5">
-        <h1 class="h1">{{ set_name }} - {{ card_count }} {{ _('cards') }}</h1>
+        <div class="d-flex flex-row gap-3 align-items-center">
+            <h1 class="h1">{{ set_name }}</h1>
+            <p class="h4 text-secondary">{{ card_count }} {{ _('cards') }}</p>
+        </div>
         <div class="row g-4 mt-1">
             {% for card in cards %}
                 <div class="col-6 col-md-4 col-lg-3">

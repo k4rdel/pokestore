@@ -5,7 +5,12 @@
 
 {% block content %}
 	<div class="container py-5">
-		<h1 class="h1">{{ set_name }} - {{ card_count }} {{ _('cards') }}</h1>
+		<div class="row align-items-center">
+			<div class="col-md-6">
+				<h1 class="display-5 fw-bold text-white mb-0">Collection</h1>
+				<p class="text-secondary fs-5">{{ card_count }} cards in your binder</p>
+			</div>
+		</div>
 
 		{% for message in get_flashed_messages() %}
 			<div class="alert alert-warning py-2 small mt-3">{{ message }}</div>
