@@ -189,7 +189,18 @@ def account():
         flash("Password updated successfully", "success")
         return redirect(url_for("main.account"))
     
-    return render_template("account.html", username=user.username, form=form, total_cards=total_cards)
+    user_cards = Collencion.query.filter_by(user_id=user_id).all()
+    binderValue = 0
+    for user_card in user_cards:
+        response = requests.get(f"https://api.tcgdex.net/v2/en/cards/{user_card.card_id}")
+        if not response.ok:
+            continue
+
+        card_data = response.json()
+        cardmarket_pricing = (card_data.get("pricing") or {}).get("cardmarket") or {}
+        binderValue += cardmarket_pricing.get("avg", 0)
+    
+    return render_template("account.html", username=user.username, form=form, total_cards=total_cards, binderValue=binderValue)
 
 @main_bp.route("/sets")
 def sets():
