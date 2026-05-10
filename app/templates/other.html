@@ -1,16 +1,27 @@
 {% extends 'base.html' %}
 
 {% block title %}Sets{% endblock %}
+{% block nav_sets %}active{% endblock %}
 
 {% block content %}
-    {% for set in sets %}
-        {% if ('Promos' in set.name or 'pop' in set.id) and set.image != None %}
-            <div>
-                <p>{{ set.id }} — {{ set.name }}</p>
-                {% if set.image %}
-                    <a href="/cards/{{ set.id }}"><img src="{{ set.image }}" alt="{{ set.name }}" height="60"/></a>
+    <div class="container py-5">
+        <div class="row g-4">
+            {% for set in sets %}
+                {% if ('Promos' in set.name or 'pop' in set.id) and set.image != None %}
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a href="/cards/{{ set.id }}" class="text-decoration-none">
+                            <div class="set-card">
+                                <div class="set-image-container">
+                                    <img src="{{ set.image }}" alt="{{ set.name }}" class="set-logo">
+                                </div>
+                                <div class="set-info">
+                                    <h3 class="set-title">{{ set.name }}</h3>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
                 {% endif %}
-            </div>
-        {% endif %}
-    {% endfor %}
+            {% endfor %}
+        </div>
+    </div>
 {% endblock %}
