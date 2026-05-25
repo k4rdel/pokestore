@@ -5,6 +5,21 @@
 
 {% block content %}
     <div class="container">
+        <div class="">
+            <ul class="navbar-nav bg-transparent">
+                <li class="nav-item lang bg-transparent" id="sort">
+                    {% if session.get('sort') == 'asc' %}
+                        <a class="nav-link bg-transparent" href="{{ url_for('main.set_sort', sort='dsc') }}">
+                            <img src="{{ url_for('static', filename='flags/pokeball_en.png') }}" alt="{{ session.sort }}" class="bg-transparent">
+                        </a>
+                    {% else %}
+                        <a class="nav-link bg-transparent" href="{{ url_for('main.set_sort', sort='asc') }}">
+                            <img src="{{ url_for('static', filename='flags/pokeball_pl.png') }}" alt="{{ session.sort }}">
+                        </a>
+                    {% endif %}
+                </li>
+            </ul>
+        </div>
         <div class="row g-4 mt-1">
             {% if request.args.get('q') %}
                 <p class="text-secondary">{{ _('Search results for') }}: <strong>"{{ request.args.get('q') }}"</strong></p>

@@ -5,35 +5,54 @@
 
 {% block content %}
     <div class="container py-5">
-        <div class="row g-4">
-            {% for set in sets %}
-                {% if not set.id.startswith('A') and not set.id.startswith('B') and not set.id.startswith('jumbo') and set.image != None and not set.id.startswith('pop') and not 'Promos' in set.name %}
-                    <div class="col-6 col-md-4 col-lg-3">
-                        <a href="/cards/{{ set.id }}" class="text-decoration-none">
-                            <div class="set-card">
-                                <div class="set-image-container">
-                                    <img src="{{ set.image }}" alt="{{ set.name }}" class="set-logo">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-4">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'warning' if category == 'warning' else 'info' }} mb-2" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if sets %}
+            <div class="row g-4">
+                {% for set in sets %}
+                    {% if not set.id.startswith('A') and not set.id.startswith('B') and not set.id.startswith('jumbo') and set.image != None and not set.id.startswith('pop') and not 'Promos' in set.name %}
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <a href="/cards/{{ set.id }}" class="text-decoration-none">
+                                <div class="set-card">
+                                    <div class="set-image-container">
+                                        <img src="{{ set.image }}" alt="{{ set.name }}" class="set-logo">
+                                    </div>
+                                    <div class="set-info">
+                                        <h3 class="set-title">{{ set.name }}</h3>
+                                    </div>
                                 </div>
-                                <div class="set-info">
-                                    <h3 class="set-title">{{ set.name }}</h3>
-                                </div>
+                            </a>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a href="/other" class="text-decoration-none">
+                        <div class="set-card">
+                            <div class="set-image-container">
+                                <img src="/static/other_temp.png" alt="other" class="set-logo">
                             </div>
-                        </a>
-                    </div>
-                {% endif %}
-            {% endfor %}
-            <div class="col-6 col-md-4 col-lg-3">
-                <a href="/other" class="text-decoration-none">
-                    <div class="set-card">
-                        <div class="set-image-container">
-                            <img src="/static/other_temp.png" alt="other" class="set-logo">
+                            <div class="set-info">
+                                <h3 class="set-title">Others</h3>
+                            </div>
                         </div>
-                        <div class="set-info">
-                            <h3 class="set-title">Others</h3>
-                        </div>
-                    </div>
-                </a>
+                    </a>
+                </div>
             </div>
-        </div>
+        {% else %}
+            <div class="text-center py-5">
+                <h2 class="h4 mb-3">{{ _('No sets available right now') }}</h2>
+                <p class="text-secondary mb-0">{{ _('Please refresh the page in a moment.') }}</p>
+            </div>
+        {% endif %}
     </div>
 {% endblock %}

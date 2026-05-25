@@ -37,7 +37,13 @@
             </div>
             <a href="/cards/{{ card.setId }}" class="text-decoration-none"><img src="{{ card.setLogo }}" alt="{{ card.setName }}">{{ card.setName }}</a>
             <p>#{{ card.localId }}/{{ card.card_count }}</p>
+            {% if not session.get('user_id') %}
+                <a href="{{ url_for('main.login', next=request.full_path.rstrip('?')) }}" class="btn btn-outline-warning mb-3">{{ _('Log in to add this card') }}</a>
+            {% endif %}
 
+            {% for message in get_flashed_messages() %}
+                <div class="alert alert-warning py-2 small">{{ message }}</div>
+            {% endfor %}
             <div class="aboutCard">
                 <div class="attacks-section">
                     {% if abilities %}
