@@ -10,29 +10,40 @@
             <div class="holo-overlay"></div>
         </div>
         <div class="info flex-grow-1">
-            <h1 class="h1">{{ card.name }}</h1>
+            <div class="row">
+                <div class="col-10">
+                    <h1 class="h1">{{ card.name }}</h1>
+                </div>
+                <div class="col-2 d-flex flex-row-reverse">
+                    {% if session.get('user_id') %}
+                        {% if collection_card %}
+                            <form method="POST" action="{{ url_for('main.remove_from_collection', card_id=card.id) }}" class="mb-3">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="removeToCollectionButton">-</button>
+                            </form>
+                        {% else %}
+                            <form method="POST" action="{{ url_for('main.add_to_collection', card_id=card.id) }}" class="mb-3">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="addToCollectionButton">+</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <form method="POST" action="{{ url_for('main.login') }}" class="mb-3">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="disabledToCollectionButton">+</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
             <a href="/cards/{{ card.setId }}" class="text-decoration-none"><img src="{{ card.setLogo }}" alt="{{ card.setName }}">{{ card.setName }}</a>
             <p>#{{ card.localId }}/{{ card.card_count }}</p>
-
-            {% if session.get('user_id') %}
-                <form method="POST" action="{{ url_for('main.add_to_collection', card_id=card.id) }}" class="mb-3">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn btn-warning">{{ _('Add to collection') }}</button>
-                </form>
-                {% if collection_card %}
-                    <form method="POST" action="{{ url_for('main.remove_from_collection', card_id=card.id) }}" class="mb-3">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn btn-warning">{{ _('Remove from collection') }}</button>
-                    </form>
-                {% endif %}
-            {% else %}
+            {% if not session.get('user_id') %}
                 <a href="{{ url_for('main.login', next=request.full_path.rstrip('?')) }}" class="btn btn-outline-warning mb-3">{{ _('Log in to add this card') }}</a>
             {% endif %}
 
             {% for message in get_flashed_messages() %}
                 <div class="alert alert-warning py-2 small">{{ message }}</div>
             {% endfor %}
-
             <div class="aboutCard">
                 <div class="attacks-section">
                     {% if abilities %}

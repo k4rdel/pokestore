@@ -198,7 +198,7 @@ def login():
 
         if user and check_password_hash(user.password, password):
             reset_user_session(user.id)
-            return redirect(get_login_next_url())
+            return redirect(request.referrer)
         else:
             flash("Invalid username or password")
 
@@ -225,6 +225,8 @@ def account():
         flash("User not found. Please log in again")
         return redirect(url_for("main.login"))
 
+    total_cards = Collencion.query.filter_by(user_id=user.id).count()
+
     form = ChangePasswordForm()
 
     if form.validate_on_submit():
@@ -237,7 +239,18 @@ def account():
         flash("Password updated successfully", "success")
         return redirect(url_for("main.account"))
     
-    return render_template("account.html", username=user.username,form=form)
+    user_cards = Collencion.query.filter_by(user_id=user_id).all()
+    binderValue = 0
+    for user_card in user_cards:
+        response = requests.get(f"https://api.tcgdex.net/v2/en/cards/{user_card.card_id}")
+        if not response.ok:
+            continue
+
+        card_data = response.json()
+        cardmarket_pricing = (card_data.get("pricing") or {}).get("cardmarket") or {}
+        binderValue += cardmarket_pricing.get("avg", 0)
+    
+    return render_template("account.html", username=user.username, form=form, total_cards=total_cards, binderValue=binderValue)
 
 @main_bp.route("/sets")
 def sets():
@@ -317,26 +330,22 @@ def add_to_collection(card_id):
     db.session.add(collection_card)
     db.session.commit()
 
-    flash("Card added to your collection")
-    return redirect(url_for("main.collection"))
+    return redirect(url_for("main.card", card_id=card_id))
 
 @main_bp.route("/collection/remove/<card_id>", methods=["POST"])
 def remove_from_collection(card_id):
     user_id = session.get("user_id")
     if not user_id:
-        flash("Please log in first")
         return redirect(url_for("main.login"))
 
     collection_card = Collencion.query.filter_by(user_id=user_id, card_id=card_id).first()
     if not collection_card:
-        flash("Card not found in your collection")
         return redirect(url_for("main.collection"))
 
     db.session.delete(collection_card)
     db.session.commit()
-
-    flash("Card removed from your collection")
-    return redirect(url_for("main.collection"))
+    
+    return redirect(url_for("main.card", card_id=card_id))
 
 @main_bp.route("/card/<card_id>")
 def card(card_id="all"):
