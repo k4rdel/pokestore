@@ -26,7 +26,7 @@
                     </form>
                 {% endif %}
             {% else %}
-                <a href="{{ url_for('main.login') }}" class="btn btn-outline-warning mb-3">{{ _('Log in to add this card') }}</a>
+                <a href="{{ url_for('main.login', next=request.full_path.rstrip('?')) }}" class="btn btn-outline-warning mb-3">{{ _('Log in to add this card') }}</a>
             {% endif %}
 
             {% for message in get_flashed_messages() %}

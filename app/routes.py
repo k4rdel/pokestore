@@ -5,6 +5,7 @@ from app import db
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urljoin, urlparse
 import requests
 
 main_bp = Blueprint("main", __name__)
@@ -50,23 +51,63 @@ def reset_user_session(user_id):
     session["last_seen"] = utc_now().isoformat()
     session["app_boot_id"] = current_app.config.get("APP_SESSION_BOOT_ID")
 
+
+def is_safe_next_url(target_url):
+    if not target_url:
+        return False
+
+    ref_url = urlparse(request.host_url)
+    test_url = urlparse(urljoin(request.host_url, target_url))
+
+    if test_url.scheme not in ("http", "https"):
+        return False
+
+    if test_url.netloc != ref_url.netloc:
+        return False
+
+    if test_url.path == url_for("main.login"):
+        return False
+
+    return True
+
+
+def get_login_next_url():
+    next_url = request.form.get("next") or request.args.get("next")
+    if is_safe_next_url(next_url):
+        return next_url
+    return url_for("main.sets")
+
 def translate_value(value, lang):
     if not value:
         return value
     return TRANSLATIONS.get(lang, {}).get(value, value)
 
 def get_sets():
-    response = requests.get("https://api.tcgdex.net/v2/en/sets")
-    sets_data = response.json()
-    sets = [
-        {
-            "id": s.get("id"),
-            "name": s.get("name"),
-            "image": s.get("logo") + ".png" if s.get("logo") else None,
-            "card_count": s.get("cardCount", {}).get("total", 0)
-        }
-        for s in sets_data
-    ]
+    try:
+        response = requests.get("https://api.tcgdex.net/v2/en/sets", timeout=10)
+        response.raise_for_status()
+        sets_data = response.json()
+    except (requests.RequestException, ValueError):
+        return []
+
+    if not isinstance(sets_data, list):
+        return []
+
+    sets = []
+    for s in sets_data:
+        if not isinstance(s, dict):
+            continue
+
+        logo_url = s.get("logo")
+        sets.append(
+            {
+                "id": s.get("id"),
+                "name": s.get("name"),
+                "image": logo_url + ".png" if logo_url else None,
+                "card_count": s.get("cardCount", {}).get("total", 0),
+            }
+        )
+
     sets.reverse()
     
     return sets
@@ -116,6 +157,12 @@ def set_language(lang):
         session["lang"] = lang
     return redirect(request.referrer or url_for("main.sets"))
 
+@main_bp.route("/sort/<sort>")
+def set_sort(sort):
+    if sort in ["asc", "dsc"]:
+        session["sort"] = sort
+    return redirect(request.referrer or url_for("main.all_cards"))
+
 @main_bp.route("/register", methods=["GET", "POST"])
 def register():
     form = RegisterForm()
@@ -137,9 +184,12 @@ def register():
 
     return render_template("register.html", form=form)
 
+
 @main_bp.route("/login", methods=["GET", "POST"])
 def login():
     form = LoginForm()
+    raw_next_url = request.form.get("next") or request.args.get("next") or ""
+
     if form.validate_on_submit():
         username = form.username.data
         password = form.password.data
@@ -148,11 +198,11 @@ def login():
 
         if user and check_password_hash(user.password, password):
             reset_user_session(user.id)
-            return redirect(url_for("main.account"))
+            return redirect(get_login_next_url())
         else:
             flash("Invalid username or password")
 
-    return render_template("login.html", form=form)
+    return render_template("login.html", form=form, next_url=raw_next_url)
 
 
 @main_bp.route("/logout")
@@ -191,7 +241,11 @@ def account():
 
 @main_bp.route("/sets")
 def sets():
-    return render_template("sets.html", sets=get_sets())
+    sets_data = get_sets()
+    if not sets_data:
+        flash("Could not load sets right now. Please try again in a moment.", "warning")
+
+    return render_template("sets.html", sets=sets_data)
 
 @main_bp.route("/other")
 def other():
@@ -202,15 +256,23 @@ def all_cards():
     page = request.args.get('page', 1, type=int)
     search_query = request.args.get('q', '')
     
+    
     query = Cards.query
     if search_query:
         query = query.filter(Cards.name.ilike(f'%{search_query}%'))
     
-    pagination = query.order_by(Cards.name.asc()).paginate(
+    if session.get("sort") == "dsc":
+        pagination = query.order_by(Cards.name.desc()).paginate(
         page=page, 
         per_page=52,
         error_out=False
     )
+    else:
+        pagination = query.order_by(Cards.name.asc()).paginate(
+            page=page, 
+            per_page=52,
+            error_out=False
+        )
     
     return render_template('all_cards.html', cards=pagination.items, pagination=pagination, search_query=search_query)
 
