@@ -108,7 +108,7 @@ def enforce_session_timeout():
 
 @main_bp.route("/")
 def index():
-    return "Home page"
+    return render_template("index.html")
 
 @main_bp.route("/lang/<lang>")
 def set_language(lang):
