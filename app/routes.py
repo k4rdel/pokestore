@@ -72,7 +72,7 @@ def is_safe_next_url(target_url):
 
 
 def get_login_next_url():
-    next_url = request.form.get("next") or request.args.get("next")
+    next_url = request.form.get("next") or request.args.get("next") or request.referrer
     if is_safe_next_url(next_url):
         return next_url
     return url_for("main.sets")
@@ -125,7 +125,7 @@ def enforce_session_timeout():
     if session.get("app_boot_id") != app_boot_id:
         clear_session_keep_lang()
         flash("Please log in again")
-        return redirect(url_for("main.login"))
+        return redirect(url_for("main.login", next=request.url))
 
     now = utc_now()
     last_seen_raw = session.get("last_seen")
@@ -138,12 +138,12 @@ def enforce_session_timeout():
         except ValueError:
             clear_session_keep_lang()
             flash("Session invalid. Please log in again")
-            return redirect(url_for("main.login"))
+            return redirect(url_for("main.login", next=request.url))
 
         if now - last_seen > SESSION_TIMEOUT:
             clear_session_keep_lang()
             flash("Session expired. Please log in again")
-            return redirect(url_for("main.login"))
+            return redirect(url_for("main.login", next=request.url))
 
     session["last_seen"] = now.isoformat()
 
@@ -198,7 +198,7 @@ def login():
 
         if user and check_password_hash(user.password, password):
             reset_user_session(user.id)
-            return redirect(request.referrer)
+            return redirect(get_login_next_url())
         else:
             flash("Invalid username or password")
 
@@ -217,7 +217,7 @@ def account():
 
     if not user_id:
         flash("Please log in first")
-        return redirect(url_for("main.login"))
+        return redirect(url_for("main.login", next=request.url))
 
     user = db.session.get(User, user_id)
     if not user:
@@ -319,7 +319,7 @@ def add_to_collection(card_id):
     user_id = session.get("user_id")
     if not user_id:
         flash("Please log in first")
-        return redirect(url_for("main.login"))
+        return redirect(url_for("main.login", next=request.url))
 
     existing_card = Collencion.query.filter_by(user_id=user_id, card_id=card_id).first()
     if existing_card:
@@ -336,7 +336,7 @@ def add_to_collection(card_id):
 def remove_from_collection(card_id):
     user_id = session.get("user_id")
     if not user_id:
-        return redirect(url_for("main.login"))
+        return redirect(url_for("main.login", next=request.url))
 
     collection_card = Collencion.query.filter_by(user_id=user_id, card_id=card_id).first()
     if not collection_card:
@@ -420,7 +420,7 @@ def collection():
     user_id = session.get("user_id")
     if not user_id:
         flash("Please log in first")
-        return redirect(url_for("main.login"))
+        return redirect(url_for("main.login", next=request.url))
 
     user_cards = Collencion.query.filter_by(user_id=user_id).all()
 
