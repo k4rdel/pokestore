@@ -341,6 +341,20 @@ body{
     z-index: 3;
 }
 
+.sort-icon-wrapper i {
+    transition: color 0.2s ease, transform 0.2s ease;
+    display: block;
+    border: 1px solid white;
+    padding: 8px;
+    border-radius: 15px;
+}
+
+.sort-icon-wrapper a:hover i {
+    color: #ffcb05 !important;
+    transform: scale(1.1);
+    border: 1px solid #ffcb05;
+}
+
 /* energy colors */
 
 .energy-bug       { background-color: #ccffae; }

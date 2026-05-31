@@ -63,11 +63,10 @@
                 <img src="{{ url_for('static', filename='mini-logo.png') }}" alt="Logo" width="70">
             </a> 
             <ul class="nav col-md-4 justify-content-end"> 
-                <li class="nav-item"><a href="#" class="nav-link px-2 text-body-secondary">{{ _('Home') }}</a></li> 
+                <li class="nav-item"><a href="{{ url_for('main.index') }}" class="nav-link px-2 text-body-secondary">{{ _('Home') }}</a></li> 
                 <li class="nav-item"><a href="{{ url_for('main.sets') }}" class="nav-link px-2 text-body-secondary">{{ _('Sets') }}</a></li> 
                 <li class="nav-item"><a href="{{ url_for('main.all_cards') }}" class="nav-link px-2 text-body-secondary">{{ _('Cards') }}</a></li> 
                 <li class="nav-item"><a href="{{ url_for('main.account') }}" class="nav-link px-2 text-body-secondary">{{ _('Account') }}</a></li>
-                <li class="nav-item"><a href="#" class="nav-link px-2 text-body-secondary">{{ _('About') }}</a></li> 
             </ul> 
         </footer> 
     </div>
